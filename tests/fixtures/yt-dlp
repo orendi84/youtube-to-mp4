@@ -1,0 +1,18 @@
+#!/bin/sh
+# Fake yt-dlp. $FAKE_DIR holds its log; FAKE_EXT / FAKE_BOT steer it.
+echo "$*" >> "$FAKE_DIR/yt-dlp.log"
+out=
+prev=
+retry=
+for arg in "$@"; do
+    [ "$prev" = "-o" ] && out=$arg
+    [ "$arg" = "youtube:player_client=android_vr" ] && retry=1
+    prev=$arg
+done
+if [ -n "$FAKE_BOT" ] && [ -z "$retry" ]; then
+    echo "ERROR: [youtube] abc: Sign in to confirm you’re not a bot." >&2
+    exit 1
+fi
+dir=${out%/*}
+echo media > "$dir/download.${FAKE_EXT:-mp3}"
+echo '{"title": "Fake Title", "duration": 4200}' > "$dir/download.info.json"

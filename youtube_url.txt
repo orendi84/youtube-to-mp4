@@ -1,4 +1,4 @@
 # Paste your YouTube URL below and save the file
-# Then run the script without arguments: python3 youtube_downloader.py
+# Then run without arguments: youtube-to-mp4
 
 https://www.youtube.com/watch?v=p4MAFQpHDLM

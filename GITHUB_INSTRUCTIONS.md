@@ -5,7 +5,7 @@ Follow these steps to create a GitHub repository and push your code:
 1. Go to [GitHub.com](https://github.com/) and sign in to your account
 2. Click the "+" icon in the top-right corner and select "New repository"
 3. Enter "youtube-to-mp4" as the repository name
-4. Add a description: "Python tool to download YouTube videos as MP4 files"
+4. Add a description: "Command-line tool to download YouTube videos as MP3 or MP4"
 5. Choose visibility (Public or Private)
 6. Do NOT initialize with README, .gitignore, or license (we already have these files)
 7. Click "Create repository"

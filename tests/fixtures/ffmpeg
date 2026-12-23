@@ -1,0 +1,4 @@
+#!/bin/sh
+# Fake ffmpeg: writes the last argument.
+for last in "$@"; do :; done
+echo chunk > "$last"
