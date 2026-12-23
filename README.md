@@ -1,6 +1,6 @@
 # YouTube to MP3 Downloader with Auto-Split
 
-A powerful Python tool to download YouTube videos as MP3 files with automatic splitting into 35-minute chunks - perfect for long-form content, podcasts, and music mixes.
+A small command-line tool, written in Rust, to download YouTube videos as MP3 files with automatic splitting into 35-minute chunks - perfect for long-form content, podcasts, and music mixes.
 
 ## ✨ Features
 
@@ -8,103 +8,99 @@ A powerful Python tool to download YouTube videos as MP3 files with automatic sp
 - **✂️ Automatic MP3 splitting** - Long videos automatically split into 35-minute chunks
 - **📁 Smart file management** - Organized output with sequential naming (`part01.mp3`, `part02.mp3`, etc.)
 - **🔧 Flexible options** - Download video, audio-only, or disable splitting as needed
-- **🔍 Auto FFmpeg detection** - Finds FFmpeg in Homebrew or system PATH
-- **💻 Tested on macOS (Apple Silicon + Intel). Linux likely works via PATH; Windows local-bundled ffmpeg path will not.**
+- **🔍 Auto tool detection** - Finds `yt-dlp` and FFmpeg next to the binary, in Homebrew, or on PATH
+- **💻 For macOS (Apple Silicon + Intel) and Linux.** CI runs on Linux. Windows is untested.
 - **🎯 Multiple input methods** - URL from command line or `youtube_url.txt` file
 
 ## 🛠 Installation
 
 ### Prerequisites
-- Python 3.10+ (CI tests 3.10, 3.11, 3.12)
-- FFmpeg (automatically detected or can be installed via Homebrew on macOS)
+- [yt-dlp](https://github.com/yt-dlp/yt-dlp) 2024.8.0 or newer
+- FFmpeg (`ffmpeg` and `ffprobe`)
+- A stable [Rust toolchain](https://rustup.rs), for building only
+
+On macOS:
+```bash
+brew install yt-dlp ffmpeg
+```
 
 ### Setup
-1. Clone this repository:
 ```bash
 git clone https://github.com/orendi84/youtube-to-mp4.git
 cd youtube-to-mp4
+cargo install --path .    # installs youtube-to-mp4 into ~/.cargo/bin
 ```
 
-2. Install dependencies:
-```bash
-pip install -r requirements.txt
-```
-
-3. (macOS) Install FFmpeg via Homebrew (recommended):
-```bash
-brew install ffmpeg
-```
-
-Windows users: install ffmpeg into PATH (e.g., via winget). The bundled `./ffmpeg/` directory is macOS/Linux only.
+Or run `cargo build --release` and use `./target/release/youtube-to-mp4`.
 
 ## 🚀 Usage
 
 ### Quick Start
 Put your YouTube URL in `youtube_url.txt` and run:
 ```bash
-python3 youtube_downloader.py
+youtube-to-mp4
 ```
 
 ### Command Line Options
 
 #### Basic audio download with auto-split:
 ```bash
-python3 youtube_downloader.py "https://www.youtube.com/watch?v=VIDEO_ID"
+youtube-to-mp4 "https://www.youtube.com/watch?v=VIDEO_ID"
 ```
 
 #### Download without splitting (single file):
 ```bash
-python3 youtube_downloader.py "https://www.youtube.com/watch?v=VIDEO_ID" --no-split
+youtube-to-mp4 "https://www.youtube.com/watch?v=VIDEO_ID" --no-split
 ```
 
 #### Download video (MP4):
 ```bash
-python3 youtube_downloader.py "https://www.youtube.com/watch?v=VIDEO_ID" --no-audio-only
+youtube-to-mp4 "https://www.youtube.com/watch?v=VIDEO_ID" --no-audio-only
 ```
 
 #### Custom output directory:
 ```bash
-python3 youtube_downloader.py "https://www.youtube.com/watch?v=VIDEO_ID" -o ~/Downloads/music
+youtube-to-mp4 "https://www.youtube.com/watch?v=VIDEO_ID" -o ~/Downloads/music
 ```
 
 #### Video with quality option:
 ```bash
-python3 youtube_downloader.py "https://www.youtube.com/watch?v=VIDEO_ID" --no-audio-only -q 1080p
+youtube-to-mp4 "https://www.youtube.com/watch?v=VIDEO_ID" --no-audio-only -q 1080p
 ```
 
 #### Custom chunk size (e.g. 20-minute parts):
 ```bash
-python3 youtube_downloader.py "https://www.youtube.com/watch?v=VIDEO_ID" --chunk-minutes 20
+youtube-to-mp4 "https://www.youtube.com/watch?v=VIDEO_ID" --chunk-minutes 20
 ```
 
 ## 📋 Command Line Arguments
 
 ```
-usage: youtube_downloader.py [-h] [-o OUTPUT] [-q QUALITY]
-                             [--audio-only | --no-audio-only]
-                             [--no-split] [--chunk-minutes CHUNK_MINUTES]
-                             [-v] [--version] [url]
+Usage: youtube-to-mp4 [OPTIONS] [URL]
 
-positional arguments:
-  url                   YouTube video URL
+Arguments:
+  [URL]  YouTube video URL
 
-options:
-  -h, --help            show this help message and exit
-  -o, --output OUTPUT   Output directory (default: ~/Downloads)
-  -q, --quality QUALITY
-                        Video quality (best, 1080p, 720p, 480p, 360p, 240p, 144p)
-  --audio-only, --no-audio-only
-                        Download audio as MP3 (default). Use --no-audio-only for video.
-  --no-split            Do not split audio files into chunks
-  --chunk-minutes N     Chunk size in minutes when splitting (default: 35)
-  -v, --verbose         Verbose logging
-  --version             Show version and exit
+Options:
+  -o, --output <OUTPUT>                Output directory (default: ~/Downloads)
+  -q, --quality <QUALITY>              best (default), 1080p, 720p, 480p, 360p, 240p, 144p
+      --audio-only                     Download audio as MP3 (default)
+      --no-audio-only                  Download video instead of audio
+      --no-split                       Do not split long MP3s into chunks
+      --chunk-minutes <CHUNK_MINUTES>  Chunk size in minutes when splitting [default: 35]
+  -v, --verbose                        Verbose logging
+  -h, --help                           Print help
+      --version                        Print version
 ```
+
+Exit codes: `0` success, `1` download failed, `2` bad arguments or no URL, `130` interrupted.
+
+An existing file is never overwritten by a download: the new one is saved as `title_1.mp3`, `title_2.mp3`, and so on. Split parts (`title_partNN.mp3`) do replace older parts of the same name.
 
 ## 🎵 MP3 Splitting Feature
 
 ### How it works:
-- **Automatic detection**: Videos longer than 35 minutes are automatically split
+- **Automatic detection**: Audio longer than 35 minutes are automatically split
 - **Smart naming**: Files are named sequentially (`video_part01.mp3`, `video_part02.mp3`, etc.)
 - **Perfect chunks**: Each part is exactly 35 minutes (except the last part)
 - **Efficient processing**: Uses FFmpeg's copy mode for fast, lossless splitting
@@ -121,17 +117,17 @@ Long Mix (2 hours) →
 
 ## 📝 Using the URL File
 
-Create a `youtube_url.txt` file in the project directory:
+Create a `youtube_url.txt` file in the directory you run the command from (or next to the binary):
 ```
 # Paste your YouTube URL below and save the file
-# Then run the script without arguments: python3 youtube_downloader.py
+# Then run without arguments: youtube-to-mp4
 
 https://www.youtube.com/watch?v=YOUR_VIDEO_ID
 ```
 
 Then simply run:
 ```bash
-python3 youtube_downloader.py
+youtube-to-mp4
 ```
 
 ## 🎬 Available Video Quality Options
@@ -146,17 +142,21 @@ python3 youtube_downloader.py
 
 ## 🔧 Technical Details
 
-### FFmpeg Detection
-The script automatically detects FFmpeg in multiple locations:
-- `/opt/homebrew/bin/` (Homebrew on Apple Silicon)
-- `/usr/local/bin/` (Homebrew on Intel Mac)
-- Local `ffmpeg` directory
-- System PATH
+### Tool Detection
+`yt-dlp`, `ffmpeg` and `ffprobe` are each looked up in this order:
+1. An `ffmpeg/` directory next to the `youtube-to-mp4` binary
+2. `/opt/homebrew/bin/` (Homebrew on Apple Silicon)
+3. `/usr/local/bin/` (Homebrew on Intel Mac)
+4. System PATH
 
-### Dependencies
-- `yt-dlp` - YouTube downloading library
-- `ffmpeg` - Audio/video processing (auto-detected)
-- `ffprobe` - Media information extraction (included with ffmpeg)
+`yt-dlp` runs with `--ignore-config`, so your yt-dlp config files do not affect this tool. If YouTube asks to confirm you're not a bot, the download is retried once with the `android_vr` player client.
+
+### Development
+```bash
+cargo test
+cargo clippy --all-targets -- -D warnings
+```
+Tests run offline against fake tools.
 
 ## 🎯 Use Cases
 
@@ -168,19 +168,18 @@ The script automatically detects FFmpeg in multiple locations:
 
 ## 🐛 Troubleshooting
 
-### FFmpeg not found
-If you see "ffprobe not found" errors:
-1. Install FFmpeg via Homebrew: `brew install ffmpeg`
-2. Or ensure FFmpeg is in your system PATH
+### yt-dlp or FFmpeg not found
+Install them (`brew install yt-dlp ffmpeg`) or make sure they are on your PATH.
 
 ### Download fails
+- Update yt-dlp first (`brew upgrade yt-dlp` or `pipx upgrade yt-dlp`); YouTube changes often
 - Check your internet connection
 - Verify the YouTube URL is valid and public
 - Some videos may have regional restrictions
 
 ## 📄 License
 
-MIT License - see LICENSE file for details.
+MIT License.
 
 ## 🤝 Contributing
 

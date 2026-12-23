@@ -1,0 +1,2 @@
+#!/bin/sh
+echo '{"format": {"duration": "4200.0"}}'

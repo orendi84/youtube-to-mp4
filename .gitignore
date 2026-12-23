@@ -1,30 +1,20 @@
-# Byte-compiled / optimized / DLL files
-__pycache__/
-*.py[cod]
-*$py.class
-
-# Distribution / packaging
-dist/
-build/
-*.egg-info/
-
-# Virtual environments
-venv/
-env/
-ENV/
+# Build output
+/target/
 
 # Local development settings
 .env
-.venv
 .idea/
 .vscode/
 
-# Downloaded videos
+# Downloaded media
 *.mp4
 *.webm
 *.mkv
+*.mp3
 
 # OS specific files
 .DS_Store
-Thumbs.db ffmpeg
-ffmpeg
+Thumbs.db
+
+# Locally bundled ffmpeg
+/ffmpeg
